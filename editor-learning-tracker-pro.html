@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070d">
+<title>Editor Learning Tracker · DaVinci Resolve &amp; CapCut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
+<style>
+:root{--text:#f5f5f7;--mute:rgba(235,235,245,.62);--ok:#30d158;--accent:#0a84ff;--r:30px}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:96px;color-scheme:dark}
+body{background:#06070d;color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Noto Sans Tamil",system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ambient colour behind the glass */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+.b1{width:540px;height:540px;background:#0a84ff;left:-140px;top:-120px;animation:f1 24s ease-in-out infinite alternate}
+.b2{width:480px;height:480px;background:#bf5af2;right:-120px;top:28%;animation:f2 28s ease-in-out infinite alternate}
+.b3{width:520px;height:520px;background:#12b886;left:22%;bottom:-220px;animation:f1 32s ease-in-out infinite alternate-reverse}
+@keyframes f1{to{transform:translate(140px,170px)}}
+@keyframes f2{to{transform:translate(-160px,-120px)}}
+
+/* liquid glass surface */
+.glass{position:relative;border-radius:var(--r);
+  background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 55%,rgba(255,255,255,.09));
+  -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+  border:1px solid rgba(255,255,255,.17);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.06),inset 1px 0 0 rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.38)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(130% 70% at 8% 0%,rgba(255,255,255,.2),transparent 48%)}
+.glass>*{position:relative;z-index:1}
+
+.wrap{max-width:980px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 18px 90px}
+
+/* floating dock */
+.dock{position:sticky;top:12px;z-index:30;border-radius:999px;padding:7px 8px;display:flex;align-items:center;gap:8px;margin-bottom:22px}
+#tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;border:0;background:none;color:var(--mute);font:600 13.5px inherit;font-family:inherit;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+#tabs button:hover{color:#fff}
+#tabs button[aria-selected=true]{color:#fff;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 10px rgba(0,0,0,.25)}
+#tabs .n{margin-left:7px;font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
+.mini-pct{flex:none;font:700 13px inherit;font-family:inherit;padding:0 14px 0 6px;font-variant-numeric:tabular-nums}
+.line{position:absolute!important;left:30px;right:30px;bottom:2px;height:3px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.line i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#0a84ff,#bf5af2,#30d158);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* hero */
+.hero{padding:34px 34px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
+h1{font:800 clamp(30px,5vw,46px)/1.08 inherit;font-family:inherit;letter-spacing:-.03em}
+.hero p{color:var(--mute);margin-top:10px;max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{padding:10px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.chip b{display:block;font:700 22px/1.1 inherit;font-family:inherit;font-variant-numeric:tabular-nums}
+.chip span{font-size:12.5px;color:var(--mute)}
+.ring{position:relative;width:176px;height:176px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.1)}
+.ring .pg{stroke:url(#g);stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 8px rgba(10,132,255,.55))}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font:800 40px/1 inherit;font-family:inherit;letter-spacing:-.03em}
+.ring .c span{font-size:12.5px;color:var(--mute);margin-top:4px}
+
+.next{margin:16px 0 26px;padding:16px 20px;display:flex;align-items:center;gap:16px;border-radius:24px}
+.next .tx{flex:1;min-width:0}
+.next small{color:var(--mute);font-size:12.5px;display:block}
+.next b{display:block;font:600 16px/1.35 inherit;font-family:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));color:#fff;border-radius:999px;padding:9px 18px;font:600 13.5px inherit;font-family:inherit;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:.2s;white-space:nowrap}
+.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.12))}
+.btn:active{transform:scale(.97)}
+.btn.danger:hover{border-color:#ff6b6b;color:#ffb0b0}
+.btn[aria-pressed=true]{background:var(--accent);border-color:transparent}
+
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tools input{flex:1;min-width:200px;padding:11px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.07);color:#fff;font:inherit;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.tools input::placeholder{color:var(--mute)}
+
+.ph{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:4px 6px 16px}
+.ph h2{font:700 26px inherit;font-family:inherit;letter-spacing:-.02em}
+.ph span{color:var(--mute)}
+
+/* module + lesson */
+.mod{margin-bottom:18px;overflow:hidden}
+.mh{width:100%;display:flex;align-items:center;gap:14px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:20px 24px;cursor:pointer}
+.mh h3{flex:1;font:650 17px/1.3 inherit;font-family:inherit;letter-spacing:-.01em}
+.mp{width:84px;height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;flex:none}
+.mp i{display:block;height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .4s}
+.cnt{min-width:38px;text-align:right;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.mod.done .cnt{color:var(--ok)}
+.chev{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-top:-4px;transition:transform .25s;flex:none}
+.mod.shut .chev{transform:rotate(-45deg);margin-top:0}
+.mod.shut .ls{display:none}
+.ls{list-style:none;padding:0 14px 14px}
+.les{padding:14px 12px;border-radius:22px}
+.les+.les{border-top:1px solid rgba(255,255,255,.08);border-radius:0}
+.row{display:flex;gap:14px;cursor:pointer;align-items:flex-start}
+.row input{position:absolute;opacity:0}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;margin-top:1px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.07);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.2s}
+.chk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-2px;transition:.2s cubic-bezier(.3,1.6,.5,1)}
+.row:hover .chk{border-color:#fff}
+input:checked+.chk{background:linear-gradient(180deg,#52e07a,#26b94d);border-color:transparent;box-shadow:0 0 14px rgba(48,209,88,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+input:checked+.chk::after{transform:rotate(45deg) scale(1)}
+input:focus-visible+.chk{outline:2px solid #fff;outline-offset:3px}
+.t b{display:block;font:600 15.5px/1.4 inherit;font-family:inherit}
+.t small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+input:checked~.t b{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.tips{margin:12px 0 0 40px;padding:12px 16px 12px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.tips h5{font:650 13px inherit;font-family:inherit;color:var(--accent);margin-bottom:5px;filter:brightness(1.4)}
+.tips ul{padding-left:18px;color:rgba(245,245,247,.8);font-size:14px}
+.tips li{margin:3px 0}
+.tips li::marker{color:var(--accent)}
+.notips .tips{display:none}
+.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,60%{background:rgba(255,255,255,.14)}}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+
+/* resources */
+.cat{font:700 20px inherit;font-family:inherit;margin:30px 6px 14px;letter-spacing:-.02em}
+.cat:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.res{display:block;padding:20px 22px;border-radius:26px;transition:transform .25s,border-color .25s}
+.res:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4)}
+.res b{display:block;font:650 16px inherit;font-family:inherit}
+.res small{display:block;color:var(--mute);font-size:13.5px;margin:4px 0 12px}
+.res em{font-style:normal;font-size:12px;font-weight:600;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
+.note{margin-top:26px;padding:18px 22px;color:var(--mute);font-size:14px;border-radius:24px}
+.hide{display:none!important}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}
+
+@media(max-width:640px){
+  .hero{grid-template-columns:1fr;padding:26px 22px}
+  .ring{width:150px;height:150px;order:-1;justify-self:center}
+  .mp{display:none}.mh{padding:16px 18px}
+  .tips{margin-left:0}.next .btn{padding:9px 14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(30,34,48,.92)}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="wrap">
+  <nav class="glass dock" aria-label="Course navigation">
+    <div id="tabs" role="tablist"></div>
+    <span class="mini-pct" id="miniPct">0%</span>
+    <div class="line" aria-hidden="true"><i id="fill"></i></div>
+  </nav>
+
+  <header class="glass hero">
+    <div>
+      <h1>Editor Learning Tracker</h1>
+      <p>DaVinci Resolve &amp; CapCut பயிற்சிப் பாதை. ஒவ்வொரு lesson-ஐயும் tick பண்ணுங்க, கீழே உள்ள Tips-ஐ பின்பற்றுங்க.</p>
+      <div class="chips">
+        <div class="chip"><b id="sDone">0</b><span>lessons முடிந்தது</span></div>
+        <div class="chip"><b id="sLeft">0</b><span>மீதம்</span></div>
+        <div class="chip"><b id="sMods">0</b><span>modules முடிந்தது</span></div>
+      </div>
+    </div>
+    <div class="ring" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" id="ringBox">
+      <svg viewBox="0 0 140 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset=".55" stop-color="#bf5af2"/><stop offset="1" stop-color="#30d158"/></linearGradient></defs><circle class="tr" cx="70" cy="70" r="65"/><circle class="pg" id="ring" cx="70" cy="70" r="65"/></svg>
+      <div class="c"><b id="pct">0%</b><span>complete</span></div>
+    </div>
+  </header>
+
+  <aside class="glass next" id="next"></aside>
+
+  <main>
+    <div id="lessons">
+      <div class="tools">
+        <input type="search" id="q" placeholder="Lessons தேடுங்க (English / தமிழ்)" aria-label="Search lessons">
+        <button class="btn" id="tipsBtn" aria-pressed="true">Tips: On</button>
+        <button class="btn" id="hideDone" aria-pressed="false">Hide completed</button>
+        <button class="btn" id="toggleAll">Collapse all</button>
+        <button class="btn danger" id="reset">Reset</button>
+      </div>
+      <div id="list"></div>
+    </div>
+    <div id="resources" class="hide"></div>
+  </main>
+  <footer>Progress உங்கள் browser-லேயே save ஆகும் (localStorage).</footer>
+</div>
+<script>
+const COURSE=[
+{id:'p1',name:'Phase 01: Foundation Editor',ta:'அடிப்படைப் பயிற்சி',color:'#6ea8ff',mods:[
+ ['Module 01: Welcome & Setup',[
+  ['Intro Video','டாவின்சி ரிசால்வ் / கேப்கட் இன்ட்ரோ மற்றும் ஒட்டுமொத்தப் பயிற்சி அறிமுகம்'],
+  ['Road Map Video','எடிட்டிங் பயணத்திற்கான வழிகாட்டுதல்'],
+  ['Tools & Explanation','டாவின்சி ரிசால்வ் மற்றும் கேப்கட் கருவிகளின் பயன்பாடுகள்'],
+  ['Edit Your First Video','உங்களது முதல் எடிட்டிங் ஒர்க்ஃப்ளோவை செய்து பார்ப்பது']]],
+ ['Module 02: DaVinci Resolve & CapCut Fundamentals',[
+  ['Effect Controls & Keyframing','எஃபெக்ட்ஸ் மற்றும் அசைவூட்டங்களைக் கையாள்வது'],
+  ['How to Cut the Video and Keyboard Shortcuts','வீடியோவை கட் செய்வது மற்றும் ஷார்ட்கட் கீகள்'],
+  ['Making Presets','சொந்த பிரீசெட்டுகளை உருவாக்குவது'],
+  ['MOGRT / Templates','டெம்ப்ளேட்டுகள் மற்றும் டைட்டில் ப்ரீசெட்டுகள்']]],
+ ['Module 03: Essential Editing Skills',[
+  ['Cinematic Zoom In & Zoom Out','சினிமாட்டிக் ஜூம் எஃபெக்ட்ஸ்'],
+  ['How to Use Green Screen Videos','க்ரீன் ஸ்கிரீன் மற்றும் க்ரோமாகி பயன்பாடு'],
+  ['Video Background Removal (Magic Mask / Roto Brush)','பேக்ரவுண்ட் நீக்குவது'],
+  ['Background Noise Removal','ஆடியோ இரைச்சலை நீக்குவது'],
+  ['Basic Transitions','அடிப்படை ட்ரான்சிஷன்கள்'],
+  ['Speed Ramping & Slow Motion','ஸ்பீட் ராம்பிங் மற்றும் ஸ்லோ மோஷன்'],
+  ['Nested Sequences Explained','கிளிப்களை இணைத்து நெஸ்ட் செய்வது'],
+  ['Basics of Animation & Keyframing','அனிமேஷன் மற்றும் கீஃப்ரேமிங் அடிப்படைகள்']]],
+ ['Module 04: Text Masterclass',[
+  ['Understanding Text & Font Pairing','எழுத்துருக்களைத் தேர்ந்தெடுப்பது மற்றும் பொருத்துவது'],
+  ['How to Create Professional Text','பிரொபஷனல் டெக்ஸ்ட் உருவாக்குவது']]]
+]},
+{id:'p2',name:'Phase 02: Creative Editor',ta:'கிரியேட்டிவ் பயிற்சி',color:'#c28bff',mods:[
+ ['Module 05: Visual Storytelling',[
+  ['What is B-Rolls & B-Roll Uses','பி-ரோல் என்றால் என்ன, எங்கு பயன்படுத்துவது'],
+  ['Storytelling Frameworks','கதை சொல்லும் முறைகள்'],
+  ['Reels Storytelling Framework','இன்ஸ்டாகிராம் ரீல்ஸ்கான கதைக்களம்'],
+  ['Different Types of Cuts','பல்வேறு வகையான கட் முறைகள்'],
+  ['What is Retention','பார்வையாளர்களைத் தக்கவைப்பது (Audience Retention)']]],
+ ['Module 06: Audio & Emotion',[
+  ['How to Use Music','பின்னணி இசையைத் தேர்ந்தெடுப்பது'],
+  ['How to Use SFX','சவுண்ட் எஃபெக்ட்ஸ் சரியான முறையில் பயன்படுத்துவது']]],
+ ['Module 07: Reels Editing Masterclass',[
+  ['Reels Editing Masterclass','ரீல்ஸ் எடிட்டிங் முழுமையான பயிற்சி'],
+  ['Hook Creation','பார்வையாளர்களை ஈர்க்கும் ஹூக் (Hook) உருவாக்குவது'],
+  ['Retention Editing','எங்கேஜ்மென்ட் குறையாமல் எடிட் செய்வது'],
+  ['Subtitle Styling','சப்டைட்டில் ஸ்டைலிங்'],
+  ['B-Roll Placement','சரியான இடங்களில் பி-ரோல் வைப்பது'],
+  ['Zooms & Motion','டைனமிக் ஜூம் மற்றும் மோஷன் எஃபெக்ட்ஸ்'],
+  ['Music Sync','பீட்டுக்கு ஏற்ப இசையைச் சிங் செய்வது'],
+  ['SFX Placement','சவுண்ட் எஃபெக்ட்ஸ் பொருத்துவது'],
+  ['Viral Reel Structure','வைரல் ரீல்ஸ் கட்டமைப்பு'],
+  ['High-Retention Editing','நீண்ட நேரம் பார்க்க வைக்கும் எடிட்டிங் நுட்பங்கள்']]]
+]},
+{id:'p3',name:'Phase 03: Freelancing Editor',ta:'ஃப்ரீலான்சிங் மற்றும் பிசினஸ்',color:'#4fd6a8',mods:[
+ ['Module 08: Freelancing Fundamentals',[
+  ['What is Freelancing','ஃப்ரீலான்சிங் என்றால் என்ன'],
+  ['How to Make Portfolio','போர்ட்ஃபோலியோ உருவாக்குவது எப்படி'],
+  ['Getting Your First Client','முதல் கிளைண்ட்டை பிடிப்பது எப்படி'],
+  ['How to Talk to Clients','கிளைண்ட்களிடம் பேசுவது மற்றும் டீல் பேசுவது'],
+  ['How to Set Pricing (Offer)','விலை நிர்ணயம் செய்வது']]],
+ ['Module 09: Freelancing Growth System',[
+  ['How to Make Your First ₹1 Lakh (Practical Way)','முதல் 1 லட்சம் சம்பாதிப்பதற்கான வழிகள்']]],
+ ['Module 10: Creator Economy',[
+  ['Content Creation Masterclass','கண்டெண்ட் கிரியேஷன் பிசினஸ் மற்றும் மார்க்கெட்']]]
+]}];
+
+const RES=[
+['Stock Footage & B-Roll',[
+ ['Pexels Videos','https://www.pexels.com/videos/','Free HD/4K clips, no attribution needed','Footage'],
+ ['Pixabay Videos','https://pixabay.com/videos/','Large library of free clips and loops','Footage'],
+ ['Mixkit','https://mixkit.co/free-stock-video/','Clean, cinematic clips by Envato','Footage'],
+ ['Coverr','https://coverr.co/','Curated B-roll for web and social','Footage'],
+ ['Videvo','https://www.videvo.net/','Free footage, motion graphics, overlays','Footage'],
+ ['Unsplash','https://unsplash.com/','High-quality photos for thumbnails and B-roll','Photos']]],
+['Music',[
+ ['Pixabay Music','https://pixabay.com/music/','Royalty-free tracks, free to use','Music'],
+ ['YouTube Audio Library','https://www.youtube.com/audiolibrary','Safe music for YouTube (check each license)','Music'],
+ ['Mixkit Music','https://mixkit.co/free-stock-music/','Free tracks by mood and genre','Music'],
+ ['Uppbeat','https://uppbeat.io/','Free tier with credit requirement','Music']]],
+['Sound Effects',[
+ ['Freesound','https://freesound.org/','Huge community SFX library (check licenses)','SFX'],
+ ['Mixkit SFX','https://mixkit.co/free-sound-effects/','Whooshes, hits, UI and ambience','SFX'],
+ ['Pixabay Sound Effects','https://pixabay.com/sound-effects/','Free SFX, simple licence','SFX'],
+ ['ZapSplat','https://www.zapsplat.com/','Free SFX with a free account','SFX']]],
+['Templates, Presets & Fonts',[
+ ['CapCut Templates','https://www.capcut.com/templates','Trending Reels templates to study and reuse','Templates'],
+ ['DaVinci Resolve (Blackmagic)','https://www.blackmagicdesign.com/products/davinciresolve','Free download, official training and updates','Software'],
+ ['Blackmagic Training','https://www.blackmagicdesign.com/products/davinciresolve/training','Official free tutorials and sample project files','Learning'],
+ ['Motion Array Free','https://motionarray.com/free/','Free titles, transitions, overlays','Templates'],
+ ['Mixkit Video Templates','https://mixkit.co/free-video-templates/','Free editable video templates','Templates'],
+ ['Google Fonts','https://fonts.google.com/','Free fonts incl. Tamil, for text and subtitles','Fonts']]]
+];
+
+
+const TIPS=[
+'DaVinci Resolve free version போதும், Studio தேவையில்லை|CapCut-ஐ mobile & PC இரண்டிலும் practice பண்ணுங்க',
+'தினமும் 1 lesson + 1 practice edit இலக்கு வைங்க|ஒவ்வொரு phase முடிவிலும் ஒரு mini project செய்யுங்க',
+'Resolve pages: Cut, Edit, Fusion, Color, Fairlight, Deliver தெரிஞ்சுக்கோங்க|8GB RAM laptop-ல Proxy / Optimized Media On பண்ணினா lag குறையும்',
+'30-60 sec clip போதும்: import → cut → music → export|Reels export: H.264, 1080x1920, 30fps',
+'Inspector-ல Transform: Position, Scale, Rotation தான் முக்கியம்|Keyframe-ஐ Ease In/Out ஆக்குங்க, அசைவு smooth ஆகும்',
+'Resolve: Ctrl+\\ = playhead-ல split, B = Blade tool|J-K-L keys-ல playback வேகமா control பண்ணலாம்',
+'அடிக்கடி பயன்படுத்தும் zoom/shake-ஐ preset-ஆ save பண்ணுங்க|Preset-க்கு தெளிவான பெயர் வையுங்க (e.g. Zoom_In_Fast)',
+'Resolve-ல Fusion Titles, CapCut-ல templates பயன்படுத்துங்க|Template-ஐ உங்க brand colour & font-க்கு மாத்துங்க',
+'Zoom 100% → 110-120% மட்டும் வைங்க, அதிகமானா quality குறையும்|Beat-க்கு sync பண்ணி Ease In/Out போடுங்க',
+'நல்ல lighting, சுருக்கம் இல்லாத green screen, subject-ஐ screen-ல இருந்து தள்ளி நிறுத்துங்க|Resolve: 3D Keyer / Qualifier, CapCut: Chroma Key + Spill suppress',
+'Magic Mask Resolve Studio-ல மட்டும்; free-ல Power Window + tracking use பண்ணுங்க|CapCut-ல Remove BG / Auto cutout இருக்கு',
+'Fairlight Noise Reduction Studio-ல மட்டும்; free-ல EQ-ல 80Hz High-pass filter போடுங்க|Recording-ஐ முதலிலேயே அமைதியான இடத்தில் எடுங்க',
+'தேவைப்படும் இடத்தில் மட்டும் transition; Cut தான் best|0.2-0.5 sec போதும், ஒரே style-ஐ repeat பண்ணுங்க',
+'Resolve: Ctrl+R Retime Controls, CapCut: Curve speed|Slow-motion-க்கு 50-60fps footage எடுங்க',
+'Clips select → Right click → New Compound Clip (Resolve) / Create compound clip (CapCut)|ஒரு effect-ஐ முழு group-க்கும் ஒரே முறை apply பண்ணலாம்',
+'ஒரே நேரத்தில் நிறைய property animate பண்ணாதீங்க|முதலில் start & end keyframe, அப்புறம் நடுவில் adjust',
+'2 fonts மட்டும்: Heading + Body|தமிழுக்கு readable fonts: Noto Sans Tamil, Mukta Malar (Google Fonts)',
+'Text-க்கு shadow/outline வைங்க, background-ல வாசிக்க எளிதா இருக்கும்|Reels-ல கீழ் 20% UI மறைக்கும், அங்கே text வைக்காதீங்க',
+'B-roll = முக்கிய footage-ஐ support பண்ணும் கூடுதல் visuals|Talking head-ல ஒவ்வொரு 3-5 sec-க்கும் visual change',
+'Hook → Problem → Solution → CTA ஒரு எளிய framework|PAS (Problem-Agitate-Solve), Before-After-Bridge try பண்ணுங்க',
+'முதல் 3 sec-லயே hook|30 sec-க்குள் ஒரே ஒரு idea மட்டும்',
+'Jump cut, J-cut, L-cut, Match cut, Cutaway தெரிஞ்சுக்கோங்க|J/L cut-ல audio-வை video-க்கு முன்/பின் overlap பண்ணுங்க',
+'Dead air, ஆ... ம்ம்... நீக்குங்க|YouTube Analytics-ல retention graph பார்த்து drop ஆகும் இடத்தை சரிசெய்யுங்க',
+'Voice-ஐ விட music -20 முதல் -25 dB குறைவா வைங்க|Mood-ஐ content-க்கு ஏத்து, license check பண்ணுங்க',
+'Whoosh transition-ல, Hit text pop-ல பயன்படுத்துங்க|அளவா மட்டும்; ஒரே இடத்தில் 2 SFX layer போதும்',
+'9:16, 1080x1920, 30fps standard|Important text-ஐ safe zone-க்குள் வைங்க',
+'முதல் frame-லயே movement அல்லது text இருக்கணும்|Question அல்லது bold claim; logo intro வேண்டாம்',
+'ஒவ்வொரு 2-3 sec-க்கும் zoom, B-roll அல்லது SFX மூலம் pattern interrupt|கடைசி frame முதல் frame-உடன் இணையும் loop ending try பண்ணுங்க',
+'ஒரு line-க்கு 3-4 words, word-by-word highlight|Key word-க்கு accent colour; auto captions-ஐ தமிழ்ல proofread பண்ணுங்க',
+'Claim சொல்லும் போதே அதற்கான visual போடுங்க|B-roll 1-3 sec; லேசா 10% zoom சேர்த்தா உயிர் வரும்',
+'Emphasis words-ல punch-in zoom|Shake-ஐ அதிகமா பயன்படுத்தாதீங்க',
+'Waveform பார்த்து M key-ல beat markers வைங்க|Cuts-ஐ beat-ல வையுங்க',
+'Visual-க்கு 1-2 frames முன்னாடியே SFX வையுங்க|SFX volume-ஐ voice-ஐ விட குறைவா வையுங்க',
+'Hook → Value → Payoff → CTA|Loop: கடைசி frame முதல் frame-க்கு natural-ஆ connect ஆகணும்',
+'Top reels-ஐ analyse பண்ணி cut count, text style note பண்ணுங்க|2 versions எடுத்து எது நல்லா perform ஆகுதுன்னு பாருங்க',
+'Skill + Service + Client தான் freelancing|Fiverr, Upwork, Instagram DMs-ல ஆரம்பிங்க',
+'5-6 சிறந்த works மட்டும், niche வாரியா|Before/After காட்டுங்க; Drive அல்லது Behance link வையுங்க',
+'Local businesses, small YouTubers-க்கு sample edit கொடுங்க|Bio-ல "Video Editor" + contact link வையுங்க',
+'Requirements, deadline, revisions முதலிலேயே உறுதி பண்ணுங்க|எல்லாத்தையும் WhatsApp/Email-ல எழுத்தில் வைங்க',
+'Per reel அல்லது package pricing|Revisions limit சொல்லுங்க, 30-50% advance வாங்குங்க',
+'Monthly retainer clients இருந்தா வருமானம் stable|Niche + வேகம் + consistency தான் வளர்ச்சி',
+'ஒரு niche தேர்ந்தெடுத்து consistent-ஆ post பண்ணுங்க|Ads, brand deals, courses மூலம் monetise பண்ணலாம்'
+];
+
+const KEY='editorTracker.v1',UI='editorTracker.ui';
+let done={},ui={tips:true};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+try{ui=Object.assign(ui,JSON.parse(localStorage.getItem(UI)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const saveUI=()=>{try{localStorage.setItem(UI,JSON.stringify(ui))}catch(e){}};
+const $=s=>document.querySelector(s);
+let tab='p1',hideDone=false,shut={},idx=0;
+const ALL=[];
+COURSE.forEach(p=>p.mods.forEach(m=>m[1].forEach((l,li)=>{
+  l.id=m[0].slice(0,9).replace(/\W/g,'')+'-'+li;
+  l.tips=(TIPS[idx++]||'').split('|').filter(Boolean);
+  l.p=p.id;ALL.push(l);
+})));
+const total=ALL.length,cnt=a=>a.filter(l=>done[l.id]).length;
+const phaseOf=id=>COURSE.find(p=>p.id===id);
+
+function update(){
+  const d=cnt(ALL),pc=Math.round(d/total*100);
+  $('#pct').textContent=pc+'%';$('#miniPct').textContent=pc+'%';
+  $('#fill').style.width=pc+'%';
+  $('#ring').style.strokeDashoffset=408*(1-d/total);
+  $('#ringBox').setAttribute('aria-valuenow',pc);
+  $('#sDone').textContent=d;$('#sLeft').textContent=total-d;
+  $('#sMods').textContent=COURSE.flatMap(p=>p.mods).filter(m=>cnt(m[1])===m[1].length).length;
+  COURSE.forEach(p=>{
+    const it=ALL.filter(l=>l.p===p.id),n=document.querySelector(`[data-t="${p.id}"] .n`);
+    if(n)n.textContent=cnt(it)+'/'+it.length;
+  });
+  document.querySelectorAll('.mod').forEach(el=>{
+    const m=el._m,c=cnt(m[1]);
+    el.querySelector('.cnt').textContent=c+'/'+m[1].length;
+    el.querySelector('.mp i').style.width=(c/m[1].length*100)+'%';
+    el.classList.toggle('done',c===m[1].length);
+  });
+  const nx=ALL.find(l=>!done[l.id]),box=$('#next');
+  if(nx){
+    box.innerHTML='<div class="tx"><small>அடுத்த lesson</small><b></b></div><button class="btn">Open</button>';
+    box.querySelector('b').textContent=nx[0];
+    box.querySelector('button').onclick=()=>{
+      tab=nx.p;hideDone=false;$('#q').value='';render();
+      const el=document.getElementById('L-'+nx.id);
+      if(el){el.closest('.mod').classList.remove('shut');el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}
+    };
+  }else box.innerHTML='<div class="tx"><b>எல்லா lessons-உம் முடிந்தது. வாழ்த்துகள்!</b></div>';
+}
+
+function buildTabs(){
+  const nav=$('#tabs');
+  nav.innerHTML=COURSE.map(p=>`<button role="tab" data-t="${p.id}">${p.name.split(':')[0]}<span class="n"></span></button>`).join('')+'<button role="tab" data-t="res">Free Resources</button>';
+  nav.onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+}
+
+function renderLessons(){
+  const p=phaseOf(tab),q=$('#q').value.trim().toLowerCase(),root=$('#list');
+  root.innerHTML='';
+  root.style.setProperty('--accent',p.color);
+  root.insertAdjacentHTML('beforeend',`<div class="ph"><h2>${p.name}</h2><span>${p.ta}</span></div>`);
+  let shown=0;
+  p.mods.forEach(m=>{
+    const items=m[1].filter(l=>(!hideDone||!done[l.id])&&(!q||(l[0]+' '+l[1]+' '+m[0]+' '+l.tips.join(' ')).toLowerCase().includes(q)));
+    if(!items.length)return;shown++;
+    const el=document.createElement('section');el._m=m;
+    el.className='glass mod'+(shut[m[0]]?' shut':'');
+    el.innerHTML=`<button class="mh" aria-expanded="${!shut[m[0]]}"><h3>${m[0]}</h3><div class="mp"><i></i></div><span class="cnt"></span><span class="chev"></span></button><ul class="ls"></ul>`;
+    const ul=el.querySelector('.ls');
+    items.forEach(l=>{
+      const li=document.createElement('li');li.className='les';li.id='L-'+l.id;
+      li.innerHTML=`<label class="row"><input type="checkbox" ${done[l.id]?'checked':''}><span class="chk"></span><span class="t"><b></b><small></small></span></label>`
+        +(l.tips.length?`<div class="tips"><h5>💡 Tips</h5><ul>${l.tips.map(()=>'<li></li>').join('')}</ul></div>`:'');
+      li.querySelector('b').textContent=l[0];li.querySelector('small').textContent=l[1];
+      li.querySelectorAll('.tips li').forEach((n,i)=>n.textContent=l.tips[i]);
+      li.querySelector('input').onchange=e=>{
+        if(e.target.checked)done[l.id]=1;else delete done[l.id];
+        save();update();if(hideDone)setTimeout(renderLessons,300);
+      };
+      ul.append(li);
+    });
+    el.querySelector('.mh').onclick=()=>{
+      shut[m[0]]=!shut[m[0]];el.classList.toggle('shut');
+      el.querySelector('.mh').setAttribute('aria-expanded',!shut[m[0]]);
+    };
+    root.append(el);
+  });
+  if(!shown)root.insertAdjacentHTML('beforeend','<div class="glass empty">பொருத்தமான lessons இல்லை. Search-ஐ clear பண்ணுங்க.</div>');
+  update();
+}
+
+function renderRes(){
+  $('#resources').innerHTML=RES.map(([c,l])=>`<h3 class="cat">${c}</h3><div class="grid">${l.map(r=>`<a class="glass res" href="${r[1]}" target="_blank" rel="noopener noreferrer"><b>${r[0]}</b><small>${r[2]}</small><em>${r[3]}</em></a>`).join('')}</div>`).join('')
+  +'<div class="glass note">Video-வை monetise பண்ணும் முன் ஒவ்வொரு site-ன் licence-ஐயும் check பண்ணுங்க. Pexels, Pixabay, Mixkit எளிமையான licence. Freesound, YouTube Audio Library file-க்கு file மாறும்.</div>';
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  const r=tab==='res';
+  $('#lessons').classList.toggle('hide',r);$('#resources').classList.toggle('hide',!r);
+  document.documentElement.style.setProperty('--accent',r?'#0a84ff':phaseOf(tab).color);
+  if(!r)renderLessons();
+  scrollTo({top:0});
+}
+
+function applyTips(){
+  document.body.classList.toggle('notips',!ui.tips);
+  $('#tipsBtn').setAttribute('aria-pressed',ui.tips);
+  $('#tipsBtn').textContent='Tips: '+(ui.tips?'On':'Off');
+}
+$('#tipsBtn').onclick=()=>{ui.tips=!ui.tips;saveUI();applyTips()};
+$('#q').oninput=renderLessons;
+$('#hideDone').onclick=e=>{hideDone=!hideDone;e.target.setAttribute('aria-pressed',hideDone);e.target.textContent=hideDone?'Show completed':'Hide completed';renderLessons()};
+$('#toggleAll').onclick=e=>{
+  const c=e.target.textContent==='Collapse all';
+  phaseOf(tab).mods.forEach(m=>shut[m[0]]=c);
+  e.target.textContent=c?'Expand all':'Collapse all';renderLessons();
+};
+$('#reset').onclick=()=>{if(confirm('எல்லா progress-ஐயும் reset பண்ணவா?')){done={};save();renderLessons()}};
+
+buildTabs();renderRes();applyTips();render();
+</script>
+</body>
+</html>
